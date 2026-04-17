@@ -71,3 +71,46 @@ async def send_sandbox_failure_report(
                 )
     except Exception as exc:
         print(f"[email] Failed to send via Resend: {exc}", file=sys.stderr)
+
+
+def send_circuit_breaker_email(developer_email: str, agent_name: str, error_rate: float) -> None:
+    """Notify a developer their agent has been auto-suspended. No-ops if RESEND_API_KEY is not set."""
+    if not settings.resend_api_key:
+        return
+
+    body_html = f"""
+    <p>Hi,</p>
+    <p>Your agent <strong>{agent_name}</strong> has been automatically suspended because
+    its 24-hour error rate reached <strong>{error_rate:.1%}</strong>, which exceeds our
+    10% threshold.</p>
+    <p>Please review your agent endpoint for failures, then contact support to reinstate it
+    or a Human Admin can approve reinstatement from the admin panel.</p>
+    <p>— AgentMarket Platform</p>
+    """
+
+    payload = {
+        "from": FROM_ADDRESS,
+        "to": [developer_email],
+        "subject": f"[AgentMarket] Agent '{agent_name}' suspended — error rate {error_rate:.0%}",
+        "html": body_html,
+    }
+
+    try:
+        import httpx as _httpx
+        with _httpx.Client() as client:
+            response = client.post(
+                RESEND_SEND_URL,
+                json=payload,
+                headers={
+                    "Authorization": f"Bearer {settings.resend_api_key}",
+                    "Content-Type": "application/json",
+                },
+                timeout=10.0,
+            )
+            if response.status_code not in (200, 201):
+                print(
+                    f"[email] Resend returned {response.status_code}: {response.text}",
+                    file=sys.stderr,
+                )
+    except Exception as exc:
+        print(f"[email] Failed to send circuit breaker alert: {exc}", file=sys.stderr)

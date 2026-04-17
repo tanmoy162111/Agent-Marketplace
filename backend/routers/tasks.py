@@ -1,6 +1,5 @@
 import sys
 import uuid
-from datetime import datetime, timezone
 from typing import Any
 
 from fastapi import APIRouter, Depends, Header, HTTPException
@@ -13,9 +12,7 @@ from ..models.task import EscrowState, Task, TaskStatus
 from ..models.user import User
 from ..schemas.task import TaskResponse, TaskStatusResponse, TaskSubmitRequest
 from ..services.auth import verify_supabase_token
-from ..services.encryption import decrypt_url
-from ..services.escrow import transition as escrow_transition
-from ..services.proxy import run_proxy
+from ..workers.task_worker import execute_task as _enqueue_task
 
 router = APIRouter()
 
@@ -87,25 +84,9 @@ async def submit_task(
     await db.commit()
     await db.refresh(task)
 
-    endpoint_url = decrypt_url(agent.endpoint_url_encrypted)
-    try:
-        output = await run_proxy(
-            url=endpoint_url,
-            payload=request.input_payload,
-            timeout=agent.max_latency_seconds,
-        )
-        task.output_payload = output
-        task.status = TaskStatus.COMPLETED
-        task.escrow_state = escrow_transition(task.escrow_state, EscrowState.RELEASED)
-        task.completed_at = datetime.now(timezone.utc)
-    except HTTPException as exc:
-        task.status = TaskStatus.FAILED
-        task.error_message = exc.detail
-        task.escrow_state = escrow_transition(task.escrow_state, EscrowState.REFUNDED)
-        task.completed_at = datetime.now(timezone.utc)
+    # Enqueue — do NOT await; Celery handles execution asynchronously.
+    _enqueue_task.delay(str(task.id))
 
-    await db.commit()
-    await db.refresh(task)
     return task
 
 

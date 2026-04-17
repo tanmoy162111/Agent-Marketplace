@@ -12,6 +12,8 @@ class Settings(BaseSettings):
     encryption_key: str = ""
     # Resend API key — leave empty to skip email in dev
     resend_api_key: str = ""
+    redis_url: str = "redis://localhost:6379/0"
+    anthropic_api_key: str = ""
 
     model_config = {"env_file": ".env", "env_file_encoding": "utf-8"}
 

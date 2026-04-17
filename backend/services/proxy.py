@@ -98,3 +98,35 @@ async def run_proxy(url: str, payload: dict, timeout: int = 30) -> Any:
     response_body = await forward_to_agent(url, clean_payload, timeout=timeout)
     scan_output(response_body)
     return response_body
+
+
+# ── Sync wrapper for Celery workers ──────────────────────────────────────────
+
+def proxy_request_sync(agent_id, payload: dict, db) -> dict:
+    """
+    Synchronous version of run_proxy for use inside Celery tasks.
+    Fetches agent from DB, decrypts endpoint, applies input sanitisation,
+    forwards payload, scans output, returns output dict.
+    Raises on non-2xx, JSON parse failure, or PII in output.
+    """
+    from sqlalchemy import select as _select
+    from ..models.agent import Agent as _Agent
+    from ..services.encryption import decrypt_url as _decrypt_url
+
+    agent = db.execute(
+        _select(_Agent).where(_Agent.id == agent_id)
+    ).scalar_one()
+
+    endpoint_url = _decrypt_url(agent.endpoint_url_encrypted)
+    clean_payload = sanitise_input(payload)
+
+    response = httpx.post(
+        endpoint_url,
+        json=clean_payload,
+        timeout=float(agent.max_latency_seconds),
+        headers={"Content-Type": "application/json"},
+    )
+    response.raise_for_status()
+    output = response.json()
+    scan_output(output)
+    return output
