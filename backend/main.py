@@ -4,6 +4,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from .config import settings
 from .routers import auth
 from .routers import agents
+from .routers import tasks
+from .routers import installations
 
 app = FastAPI(title="AgentMarket API", version="2.0.0")
 
@@ -17,6 +19,8 @@ app.add_middleware(
 
 app.include_router(auth.router, prefix="/auth", tags=["auth"])
 app.include_router(agents.router, prefix="/agents", tags=["agents"])
+app.include_router(tasks.router, prefix="/tasks", tags=["tasks"])
+app.include_router(installations.router, prefix="/installations", tags=["installations"])
 
 
 @app.get("/health")
