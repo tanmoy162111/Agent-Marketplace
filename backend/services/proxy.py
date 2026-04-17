@@ -7,18 +7,21 @@ from fastapi import HTTPException
 
 _HTML_TAG_RE = re.compile(r"<[^>]+>")
 _INJECTION_PATTERNS = [
-    re.compile(r"ignore previous instructions", re.IGNORECASE),
+    re.compile(r"ignore\s+previous\s+instructions", re.IGNORECASE),
     re.compile(r"DROP\s+TABLE", re.IGNORECASE),
     re.compile(r"SELECT\s+\*", re.IGNORECASE),
     re.compile(r"INSERT\s+INTO", re.IGNORECASE),
     re.compile(r"DELETE\s+FROM", re.IGNORECASE),
     re.compile(r"UPDATE\s+\w+\s+SET", re.IGNORECASE),
+    re.compile(r"UNION\s+SELECT", re.IGNORECASE),
+    re.compile(r"\bEXEC(?:UTE)?\b", re.IGNORECASE),
+    re.compile(r"javascript:", re.IGNORECASE),
 ]
 
 _EMAIL_RE = re.compile(r"[a-zA-Z0-9._%+\-]+@[a-zA-Z0-9.\-]+\.[a-zA-Z]{2,}")
-_PHONE_RE = re.compile(r"\b\d{3}[-.\s]?\d{3}[-.\s]?\d{4}\b")
+_PHONE_RE = re.compile(r"\b\d{3}[-.\s]\d{3}[-.\s]\d{4}\b")
 _SSN_RE = re.compile(r"\b\d{3}-\d{2}-\d{4}\b")
-_SCRIPT_RE = re.compile(r"<script[\s>]", re.IGNORECASE)
+_SCRIPT_RE = re.compile(r"<script[\s/>]", re.IGNORECASE)
 
 _MAX_PAYLOAD_BYTES = 1024 * 1024  # 1 MB
 
@@ -41,6 +44,8 @@ def sanitise_input(payload: dict) -> dict:
             result[key] = _sanitise_string(value)
         elif isinstance(value, dict):
             result[key] = sanitise_input(value)
+        elif isinstance(value, list):
+            result[key] = [_sanitise_string(v) if isinstance(v, str) else v for v in value]
         else:
             result[key] = value
     return result

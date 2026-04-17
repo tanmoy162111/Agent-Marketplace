@@ -1,7 +1,6 @@
 import pytest
 from fastapi import HTTPException
 from unittest.mock import patch, AsyncMock, MagicMock
-import uuid
 
 
 def test_sanitise_strips_html():
@@ -108,3 +107,25 @@ async def test_forward_to_agent_raises_on_upstream_error():
         with pytest.raises(HTTPException) as exc:
             await forward_to_agent("https://agent.example.com/run", {"topic": "test"}, timeout=30)
     assert exc.value.status_code == 504
+
+
+async def test_forward_to_agent_raises_on_non_200():
+    from backend.services.proxy import forward_to_agent
+    from unittest.mock import MagicMock
+    mock_response = MagicMock()
+    mock_response.status_code = 503
+    mock_client = AsyncMock()
+    mock_client.__aenter__ = AsyncMock(return_value=mock_client)
+    mock_client.__aexit__ = AsyncMock(return_value=False)
+    mock_client.post = AsyncMock(return_value=mock_response)
+    with patch("backend.services.proxy.httpx.AsyncClient", return_value=mock_client):
+        with pytest.raises(HTTPException) as exc:
+            await forward_to_agent("https://agent.example.com/run", {})
+    assert exc.value.status_code == 502
+
+
+def test_sanitise_strips_html_in_list_values():
+    from backend.services.proxy import sanitise_input
+    result = sanitise_input({"items": ["<b>bold</b>", "plain"]})
+    assert result["items"][0] == "bold"
+    assert result["items"][1] == "plain"
