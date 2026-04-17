@@ -8,7 +8,8 @@ VALID_TRANSITIONS: dict[EscrowState, set[EscrowState]] = {
 
 
 def transition(current: EscrowState, next_state: EscrowState) -> EscrowState:
-    if next_state not in VALID_TRANSITIONS[current]:
+    allowed = VALID_TRANSITIONS.get(current)
+    if allowed is None or next_state not in allowed:
         raise ValueError(
             f"Invalid escrow transition: {current.value} → {next_state.value}"
         )

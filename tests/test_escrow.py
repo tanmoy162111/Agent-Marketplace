@@ -36,3 +36,9 @@ def test_released_to_released_invalid():
     from backend.services.escrow import transition
     with pytest.raises(ValueError, match="Invalid escrow transition"):
         transition(EscrowState.RELEASED, EscrowState.RELEASED)
+
+
+def test_refunded_to_refunded_invalid():
+    from backend.services.escrow import transition
+    with pytest.raises(ValueError, match="Invalid escrow transition"):
+        transition(EscrowState.REFUNDED, EscrowState.REFUNDED)
