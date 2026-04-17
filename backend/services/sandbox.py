@@ -10,7 +10,7 @@ def _default_value(prop_def: dict) -> Any:
         return "test_value"
     if t == "integer":
         minimum = prop_def.get("minimum", 0)
-        return minimum if minimum else 1
+        return minimum if minimum is not None else 1
     if t == "number":
         return 1.0
     if t == "boolean":
@@ -144,7 +144,7 @@ async def run_sandbox(endpoint_url: str, agent: Any) -> list[dict]:
         t1 = await _run_test(client, "T1", endpoint_url, t1_payload, output_schema, expect_success=True)
         t2 = await _run_test(client, "T2", endpoint_url, t2_payload, output_schema, expect_success=False)
         t3 = await _run_test(client, "T3", endpoint_url, t3_payload, output_schema, expect_success=True)
-        t4 = await _run_test(client, "T4", endpoint_url, t4_payload, output_schema, expect_success=False)
+        t4 = await _run_test(client, "T4", endpoint_url, t4_payload, output_schema, expect_success=True)
         t5 = await _run_test(client, "T5", endpoint_url, t5_payload, output_schema, expect_success=True)
 
     return [t1, t2, t3, t4, t5]

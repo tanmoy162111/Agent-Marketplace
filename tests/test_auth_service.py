@@ -23,10 +23,10 @@ def test_disposable_email_tempmail():
 
 
 @pytest.mark.asyncio
-async def test_verify_token_invalid_raises_401(httpx_mock):
+async def test_verify_token_invalid_raises_401(respx_mock):
     from backend.services.auth import verify_supabase_token
     from fastapi import HTTPException
-    httpx_mock.add_response(status_code=401)
+    respx_mock.get(url__regex=r".*/auth/v1/user").mock(return_value=__import__("httpx").Response(401))
     with pytest.raises(HTTPException) as exc_info:
         await verify_supabase_token("bad-token")
     assert exc_info.value.status_code == 401
