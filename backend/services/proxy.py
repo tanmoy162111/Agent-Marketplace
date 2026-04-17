@@ -1,4 +1,3 @@
-import inspect
 import json
 import re
 from typing import Any
@@ -82,10 +81,7 @@ async def forward_to_agent(url: str, payload: dict, timeout: int = 30) -> Any:
         )
 
     try:
-        result = response.json()
-        if inspect.iscoroutine(result):
-            result = await result
-        return result
+        return response.json()
     except HTTPException:
         raise
     except Exception:

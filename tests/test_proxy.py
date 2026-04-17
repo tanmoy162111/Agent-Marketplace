@@ -1,6 +1,6 @@
 import pytest
 from fastapi import HTTPException
-from unittest.mock import patch, AsyncMock
+from unittest.mock import patch, AsyncMock, MagicMock
 import uuid
 
 
@@ -80,7 +80,7 @@ def test_scan_output_detects_phone_number():
 async def test_forward_to_agent_returns_json():
     from backend.services.proxy import forward_to_agent
 
-    mock_response = AsyncMock()
+    mock_response = MagicMock()
     mock_response.status_code = 200
     mock_response.json.return_value = {"content": "hello"}
 
