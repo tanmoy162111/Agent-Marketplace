@@ -57,8 +57,10 @@ class SandboxResult(BaseModel):
     test_id: str
     passed: bool
     status_code: int
-    error: str | None
+    error: str | None = None
     latency_ms: float
+
+    model_config = {"from_attributes": True}
 
 
 class AgentResponse(BaseModel):
@@ -67,7 +69,7 @@ class AgentResponse(BaseModel):
     description: str
     category: AgentCategory
     status: AgentStatus
-    pricing: list[dict]
+    pricing: list[PricingTier]
     async_supported: bool
     max_latency_seconds: int
     created_at: datetime
@@ -80,3 +82,5 @@ class AgentRegisterResponse(BaseModel):
     status: AgentStatus
     sandbox_results: list[SandboxResult]
     message: str
+
+    model_config = {"from_attributes": True}

@@ -1,7 +1,7 @@
 from datetime import datetime
 from uuid import UUID
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class InstallRequest(BaseModel):
@@ -9,7 +9,7 @@ class InstallRequest(BaseModel):
 
 
 class InstallConfigUpdate(BaseModel):
-    defaults: dict = {}
+    defaults: dict = Field(default_factory=dict)
     preferred_tier_key: str | None = None
 
 
