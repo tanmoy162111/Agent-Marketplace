@@ -1,3 +1,5 @@
+import sys
+
 import httpx
 
 from ..config import settings
@@ -51,8 +53,8 @@ async def send_sandbox_failure_report(
         "text": body_text,
     }
 
-    async with httpx.AsyncClient() as client:
-        try:
+    try:
+        async with httpx.AsyncClient() as client:
             response = await client.post(
                 RESEND_SEND_URL,
                 json=payload,
@@ -63,11 +65,9 @@ async def send_sandbox_failure_report(
                 timeout=10.0,
             )
             if response.status_code not in (200, 201):
-                import sys
                 print(
                     f"[email] Resend returned {response.status_code}: {response.text}",
                     file=sys.stderr,
                 )
-        except Exception as exc:
-            import sys
-            print(f"[email] Failed to send via Resend: {exc}", file=sys.stderr)
+    except Exception as exc:
+        print(f"[email] Failed to send via Resend: {exc}", file=sys.stderr)
