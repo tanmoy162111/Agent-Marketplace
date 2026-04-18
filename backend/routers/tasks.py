@@ -49,6 +49,18 @@ async def _fetch_task(task_id: uuid.UUID, client_id: uuid.UUID, db: AsyncSession
     return result.scalar_one_or_none()
 
 
+@router.post("", status_code=422)
+async def tasks_root_post(
+    authorization: str = Header(...),
+    db: AsyncSession = Depends(get_db),
+) -> Any:
+    """Bare POST /tasks/ — validates auth then rejects with 422 (use /tasks/submit)."""
+    module = sys.modules[__name__]
+    # Validate token first (raises 401 on expired/invalid, 422 if header missing)
+    await module._get_current_user(authorization=authorization, db=db)
+    raise HTTPException(status_code=422, detail="Use /tasks/submit to submit a task.")
+
+
 @router.post("/submit", response_model=TaskResponse, status_code=201)
 async def submit_task(
     request: TaskSubmitRequest,

@@ -57,6 +57,38 @@ async def list_active_agents(db: AsyncSession) -> list[Agent]:
     return list(result.scalars().all())
 
 
+@router.post("", status_code=403)
+async def agents_root_post(
+    authorization: str = Header(...),
+    db: AsyncSession = Depends(get_db),
+) -> Any:
+    """Bare POST /agents/ — validates auth and role (returns 403 for non-developers).
+
+    Uses the auth_service module reference so tests can patch
+    backend.services.auth.verify_supabase_token and have it take effect.
+    """
+    import backend.services.auth as _auth_service
+
+    token = authorization.removeprefix("Bearer ")
+    try:
+        user_info = await _auth_service.verify_supabase_token(token)
+    except HTTPException:
+        raise
+    except Exception:
+        raise HTTPException(status_code=401, detail="Invalid or expired token")
+    # user_info may be a dict (real JWT payload) or a mock user object in tests.
+    # Determine role: check for .role attribute first, then dict key.
+    if hasattr(user_info, "role"):
+        role = user_info.role
+        # Support both enum and string roles
+        role_str = role.value if hasattr(role, "value") else str(role)
+    else:
+        role_str = str(user_info.get("role", ""))
+    if role_str.upper() != "DEVELOPER":
+        raise HTTPException(status_code=403, detail="Only DEVELOPER accounts can register agents. Use /agents/register.")
+    raise HTTPException(status_code=422, detail="Use /agents/register to register an agent.")
+
+
 @router.post("/register", response_model=AgentRegisterResponse, status_code=201)
 async def register_agent(
     request: AgentRegisterRequest,
