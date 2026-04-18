@@ -1,0 +1,37 @@
+# infra/railway.toml
+[build]
+builder = "dockerfile"
+
+[[services]]
+name = "api"
+dockerfilePath = "infra/Dockerfile.api"
+
+[services.deploy]
+healthcheckPath = "/health"
+healthcheckTimeout = 30
+restartPolicyType = "on-failure"
+restartPolicyMaxRetries = 3
+
+[[services]]
+name = "worker"
+dockerfilePath = "infra/Dockerfile.worker"
+
+[services.deploy]
+restartPolicyType = "on-failure"
+restartPolicyMaxRetries = 3
+
+[[services]]
+name = "redis"
+image = "redis:7-alpine"
+
+[[services]]
+name = "frontend"
+root = "frontend"
+
+[services.build]
+builder = "nixpacks"
+buildCommand = "npm ci && npm run build"
+
+[services.deploy]
+startCommand = "npm run start"
+healthcheckPath = "/"
