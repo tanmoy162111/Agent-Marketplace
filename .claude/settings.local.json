@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(python *)",
+      "Bash(ls -d .worktrees)",
+      "Bash(ls -d worktrees)",
+      "Bash(git worktree *)",
+      "Read(//c/Users/Tanmoy Kumar Saha/.config/superpowers/worktrees/agent-marketplace/phase-4-trust-moat/backend/**)",
+      "Read(//c/Users/Tanmoy Kumar Saha/.config/superpowers/worktrees/agent-marketplace/phase-4-trust-moat/**)",
+      "Bash(grep -i \"worktree.*director\" CLAUDE.md)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
+      "Bash(pip install *)",
+      "Bash(git log *)",
+      "Bash(git merge-base *)",
+      "Bash(git merge *)",
+      "Bash(git branch *)",
+      "Bash(cat .env.test)",
+      "Bash(cat .env)",
+      "Bash(npx tsc *)",
+      "Bash(./node_modules/.bin/tsc --noEmit)",
+      "Bash(npm install *)"
+    ]
+  }
+}
