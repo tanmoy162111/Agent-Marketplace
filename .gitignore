@@ -18,4 +18,7 @@ out/
 
 # OS
 .DS_Store
+
+# Worktrees
+.worktrees/
 Thumbs.db
