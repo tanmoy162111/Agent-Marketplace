@@ -84,7 +84,7 @@ def test_sql_injection_in_input_is_sanitised(proxy_app, mock_valid_client_user, 
 
     # The sanitised string must not contain the SQL injection payload.
     assert "DROP TABLE" not in result
-    assert "--" not in result or result.strip() == ""
+    assert "--" not in result
 
 
 # ---------------------------------------------------------------------------

@@ -63,6 +63,8 @@ def sanitise_input(payload, strict: bool = False):
         value = html.unescape(payload)
         value = _HTML_TAG_RE.sub("", value)
         value = _SQL_TOKENS_RE.sub("", value)
+        for pattern in _INJECTION_PATTERNS:
+            value = pattern.sub("", value)
         if strict and _PROMPT_INJECTION_PATTERNS.search(value):
             raise ValueError("Prompt injection detected in input.")
         # Also check against original payload for injection patterns that may
@@ -74,7 +76,7 @@ def sanitise_input(payload, strict: bool = False):
     # Dict path (existing behaviour — unchanged)
     raw = json.dumps(payload, ensure_ascii=False)
     if len(raw.encode("utf-8")) > _MAX_PAYLOAD_BYTES:
-        raise HTTPException(status_code=413, detail="Payload exceeds 1MB limit")
+        raise HTTPException(status_code=413, detail="Payload too large (max 1 MB).")
 
     result = {}
     for key, value in payload.items():
