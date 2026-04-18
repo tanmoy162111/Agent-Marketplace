@@ -114,6 +114,7 @@ async def _run_resandbox_async() -> dict[str, int]:
             stats["checked"] += 1
             try:
                 now_results: dict[str, bool] = await run_sandbox_suite(agent)
+                # TODO: load stored baseline from agent.last_sandbox_results once that field is persisted.
                 previously_passed = {f"T{i}": True for i in range(1, 6)}
                 new_status = _process_drift_result(agent, previously_passed, now_results)
 
@@ -145,6 +146,7 @@ async def _run_resandbox_async() -> dict[str, int]:
 
 def resandbox_top_agents() -> dict[str, int]:
     logger.info("resandbox_worker: starting weekly drift detection run.")
+    # asyncio.run() requires the prefork pool. Not compatible with gevent/eventlet workers.
     stats = asyncio.run(_run_resandbox_async())
     logger.info("resandbox_worker: complete. stats=%s", stats)
     return stats

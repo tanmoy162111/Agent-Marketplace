@@ -16,6 +16,7 @@ celery_app.conf.worker_prefetch_multiplier = 1
 
 from celery.schedules import crontab
 
+celery_app.conf.timezone = "UTC"
 celery_app.conf.beat_schedule = {
     **getattr(celery_app.conf, "beat_schedule", {}),
     "resandbox-weekly": {
@@ -23,4 +24,3 @@ celery_app.conf.beat_schedule = {
         "schedule": crontab(hour=2, minute=0, day_of_week=0),  # Sunday 02:00 UTC
     },
 }
-celery_app.conf.timezone = "UTC"
