@@ -100,7 +100,7 @@ export default function StacksPage() {
     setExpandedStack(stackId);
     if (!stackItems[stackId]) {
       const res = await fetch(`/api/stacks/${stackId}/items`, { headers: { Authorization: `Bearer ${token()}` } });
-      if (res.ok) setStackItems((prev) => ({ ...prev, [stackId]: await res.json() }));
+      if (res.ok) { const items = await res.json(); setStackItems((prev) => ({ ...prev, [stackId]: items })); }
     }
   }
 
